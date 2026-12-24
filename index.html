@@ -386,7 +386,7 @@ function drawEd(){const r=ED.r,G=grp(),g=G.find(x=>x.k===ED.day);
    +'<label class="lb">عدد الشراجم</label><div class="stp"><button data-nb="-1">−</button><input class="inp" id="e-nb" inputmode="numeric" value="'+esc(ED.nb)+'" placeholder="0"><button data-nb="1">+</button></div>'
    +'<label class="lb">الموقع (اللوكاليزاسيون)</label><input class="inp lin" id="e-loc" value="'+esc(ED.loc)+'" placeholder="لصقي هنا الرابط ديال اللوكاليزاسيون">'
    +'<div id="e-lres">'+locBox()+'</div>'
-   +'<a class="lreq" href="'+wa(r.phone)+'?text='+encodeURIComponent('عافاك صيفط لينا اللوكاليزاسيون ديال الدار.\nMerci de nous envoyer votre localisation.')+'" target="_blank" rel="noopener">'+IC.wa+'طلبي منو اللوكاليزاسيون ف الواتساب</a>'
+   +'<a class="lreq" href="'+wa(r.phone)+'?text='+encodeURIComponent('Bonjour, merci de nous envoyer la localisation de votre domicile.')+'" target="_blank" rel="noopener">'+IC.wa+'طلبي منو اللوكاليزاسيون ف الواتساب</a>'
    +'<label class="lb">ملاحظة</label><textarea class="inp" id="e-note" placeholder="مثلا : بغات ريدو بيج، كتخدم حتى ل 18:00…">'+esc(ED.note)+'</textarea>'
    +(MED.length?'<label class="lb">إلا ما تقنعش : صيفطي ليه الصور و الفيديوهات</label><div class="edm">'+MED.map((m,i)=>'<button data-sh="'+i+'">'+esc(m.t)+'</button>').join('')+'</div>':'')
    +'<button class="save" id="e-save">حفظ</button>';
@@ -405,7 +405,7 @@ async function chkLoc(quiet){const i=$('#e-loc'),q=i.value.trim(),b={};if(!q){ED
     ED.lerr='';ED.lv=j;ED.loc=j.link;i.value=j.link;$('#e-lres').innerHTML=locBox();if(!quiet||j.approx)toast(j.approx?'الموقع تقريبي، تأكدي مع الزبون':'الموقع مضبوط');return j}
   catch(e){toast('ما كاينش الأنترنيت');return null}finally{}}
 function closeEd(){$('#sh').hidden=true;ED=null}
-async function post(f,row,phone){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({dt:DT,row,phone,f})});return r.json()}
+async function post(f,row,phone){let last;for(let i=0;i<3;i++){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({dt:DT,row,phone,f})});const j=await r.json();if(j&&j.error==='busy'&&i<2){await new Promise(z=>setTimeout(z,2500));last=j;continue}return j}catch(e){last=e;if(i<2)await new Promise(z=>setTimeout(z,2000))}}if(last&&last.ok===false)return last;throw last}   /* كيعاود بوحدو إلا السيرفر كان مشغول */
 /* رجوع و عاودي (retour / refaire) */
 const HL={slot:'الموعد',nb:'الشراجم',loc:'الموقع',note:'الملاحظة',tries:'ما جاوبش'};
 let HU=[],HR=[];try{HU=JSON.parse(localStorage.getItem(LK+'_hu')||'[]');HR=JSON.parse(localStorage.getItem(LK+'_hr')||'[]')}catch(e){}
@@ -417,6 +417,7 @@ async function hgo(dir){const S=dir<0?HU:HR,T=dir<0?HR:HU,h=S[S.length-1];if(!h)
 async function saveEd(){const r=ED.r,f={};const nb=$('#e-nb').value.trim(),loc=$('#e-loc').value.trim(),note=$('#e-note').value.trim();
   if(ED.slot!==(r.slot||''))f.slot=ED.slot;if(nb!==(r.nb||''))f.nb=nb;if(loc!==(r.loc||''))f.loc=loc;if(note!==(r.note||''))f.note=note;
   if(!Object.keys(f).length){closeEd();return}
+  if(ED.slot&&!(loc||r.loc)&&!(ED.nolocOk&&Date.now()-ED.nolocOk<8000)){ED.nolocOk=Date.now();toast('ما كاينش الموقع · ضغطي حفظ مرة أخرى باش تأكدي بلا موقع');const li=$('#e-loc');if(li){li.focus();li.scrollIntoView({block:'center'})}return}
   const b=$('#e-save');b.disabled=true;b.textContent='كنحفظ…';
   if(f.loc&&!(ED.lv&&ED.lv.link===f.loc)){const v=await chkLoc(true);if(!v){b.disabled=false;b.textContent='حفظ';return}f.loc=v.link}
   const bf={};Object.keys(f).forEach(k=>bf[k]=r[k]||'');

@@ -1,7 +1,7 @@
 /* OneSignal : الإشعارات ديال الدرية */
 try{importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js')}catch(e){}
 /* GHAMIA dria — network first : ديما آخر نسخة، و إلا ما كانش الأنترنيت النسخة المحفوظة */
-const C='ghamia-dria-v2';
+const C='ghamia-dria-v4';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png'])).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
